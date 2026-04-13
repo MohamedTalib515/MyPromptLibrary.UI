@@ -1,7 +1,15 @@
 import { Link } from "react-router-dom";
+import type { Prompt } from "../types";
 import { clipText, formatTags } from "../utils/helpers";
 
-function PromptCard({ prompt, onCopy, onDelete, deletingId }) {
+interface PromptCardProps {
+  prompt: Prompt;
+  onCopy: (content: string) => void;
+  onDelete: (id: string | number) => void;
+  deletingId: string | number | null;
+}
+
+function PromptCard({ prompt, onCopy, onDelete, deletingId }: PromptCardProps) {
   const tags = formatTags(prompt.tags);
 
   return (
@@ -40,7 +48,9 @@ function PromptCard({ prompt, onCopy, onDelete, deletingId }) {
       ) : null}
 
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-        <p className="text-xs text-slate-500">{prompt.updatedAt ? `Updated ${prompt.updatedAt}` : "Ready to use"}</p>
+        <p className="text-xs text-slate-500">
+          {prompt.updatedAt ? `Updated ${prompt.updatedAt}` : "Ready to use"}
+        </p>
         <div className="flex items-center gap-2">
           <Link
             to={`/prompts/${prompt.id}/edit`}

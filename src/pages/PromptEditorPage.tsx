@@ -4,14 +4,19 @@ import PromptForm from "../components/PromptForm";
 import Spinner from "../components/Spinner";
 import { useToast } from "../context/ToastContext";
 import { categoriesApi, promptsApi } from "../services/api";
+import type { Category, Prompt, PromptPayload } from "../types";
 import { getErrorMessage, normalizeCategoryCollection } from "../utils/helpers";
 
-function PromptEditorPage({ mode }) {
-  const { id } = useParams();
+interface PromptEditorPageProps {
+  mode: "create" | "edit";
+}
+
+function PromptEditorPage({ mode }: PromptEditorPageProps) {
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const toast = useToast();
-  const [categories, setCategories] = useState([]);
-  const [prompt, setPrompt] = useState(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [loading, setLoading] = useState(mode === "edit");
   const [submitting, setSubmitting] = useState(false);
 
@@ -22,7 +27,7 @@ function PromptEditorPage({ mode }) {
       try {
         const [categoryData, promptData] = await Promise.all([
           categoriesApi.getAll().catch(() => []),
-          mode === "edit" ? promptsApi.getById(id) : Promise.resolve(null),
+          mode === "edit" && id ? promptsApi.getById(id) : Promise.resolve(null),
         ]);
 
         if (!active) {
@@ -40,18 +45,18 @@ function PromptEditorPage({ mode }) {
       }
     }
 
-    loadData();
+    void loadData();
 
     return () => {
       active = false;
     };
   }, [id, mode, toast]);
 
-  const handleSubmit = async (payload) => {
+  const handleSubmit = async (payload: PromptPayload) => {
     setSubmitting(true);
 
     try {
-      if (mode === "edit") {
+      if (mode === "edit" && id) {
         await promptsApi.update(id, payload);
         toast.success("Prompt updated successfully.");
       } else {

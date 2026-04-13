@@ -22,7 +22,10 @@ function AuthLayout() {
               "Search, tags, and categories",
               "Production-ready Vite build",
             ].map((item) => (
-              <div key={item} className="rounded-3xl border border-white/10 bg-white/5 p-5 text-sm text-slate-200">
+              <div
+                key={item}
+                className="rounded-3xl border border-white/10 bg-white/5 p-5 text-sm text-slate-200"
+              >
                 {item}
               </div>
             ))}

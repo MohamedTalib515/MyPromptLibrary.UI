@@ -1,18 +1,19 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import ToastViewport from "../components/ToastViewport";
+import type { ChildrenProps, ToastContextValue, ToastItem } from "../types";
 
-const ToastContext = createContext(null);
+const ToastContext = createContext<ToastContextValue | null>(null);
 
 let toastId = 0;
 
-export function ToastProvider({ children }) {
-  const [toasts, setToasts] = useState([]);
+export function ToastProvider({ children }: ChildrenProps) {
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-  const dismissToast = useCallback((id) => {
+  const dismissToast = useCallback((id: number) => {
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
-  const showToast = useCallback(
+  const showToast = useCallback<ToastContextValue["showToast"]>(
     ({ title, message, tone = "info" }) => {
       const id = ++toastId;
       setToasts((current) => [...current, { id, title, message, tone }]);
@@ -21,7 +22,7 @@ export function ToastProvider({ children }) {
     [dismissToast],
   );
 
-  const value = useMemo(
+  const value = useMemo<ToastContextValue>(
     () => ({
       dismissToast,
       showToast,

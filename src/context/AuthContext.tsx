@@ -1,14 +1,15 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { authApi, setAuthToken } from "../services/api";
+import type { AuthContextValue, AuthResponse, ChildrenProps, Session } from "../types";
 
 const STORAGE_KEY = "myPromptLibrary.auth";
 
-const AuthContext = createContext(null);
+const AuthContext = createContext<AuthContextValue | null>(null);
 
-function getStoredSession() {
+function getStoredSession(): Session | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : null;
+    const parsed = raw ? (JSON.parse(raw) as Session) : null;
 
     if (parsed?.token) {
       setAuthToken(parsed.token);
@@ -20,8 +21,8 @@ function getStoredSession() {
   }
 }
 
-export function AuthProvider({ children }) {
-  const [session, setSession] = useState(getStoredSession);
+export function AuthProvider({ children }: ChildrenProps) {
+  const [session, setSession] = useState<Session | null>(getStoredSession);
   const [authLoading, setAuthLoading] = useState(false);
 
   useEffect(() => {
@@ -35,12 +36,12 @@ export function AuthProvider({ children }) {
     setAuthToken(null);
   }, [session]);
 
-  const login = async (credentials) => {
+  const login: AuthContextValue["login"] = async (credentials) => {
     setAuthLoading(true);
     try {
       const data = await authApi.login(credentials);
-      const nextSession = {
-        token: data.token,
+      const nextSession: Session = {
+        token: data.token ?? "",
         user: data.user ?? {
           email: credentials.email,
           name: data.name ?? credentials.email,
@@ -53,12 +54,12 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const register = async (payload) => {
+  const register: AuthContextValue["register"] = async (payload) => {
     setAuthLoading(true);
     try {
       const data = await authApi.register(payload);
       if (data?.token) {
-        const nextSession = {
+        const nextSession: Session = {
           token: data.token,
           user: data.user ?? {
             email: payload.email,
@@ -69,7 +70,7 @@ export function AuthProvider({ children }) {
         return nextSession;
       }
 
-      return data;
+      return data as AuthResponse;
     } finally {
       setAuthLoading(false);
     }
@@ -79,7 +80,7 @@ export function AuthProvider({ children }) {
     setSession(null);
   };
 
-  const value = useMemo(
+  const value = useMemo<AuthContextValue>(
     () => ({
       authLoading,
       isAuthenticated: Boolean(session?.token),

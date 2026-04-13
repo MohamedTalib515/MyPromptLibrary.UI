@@ -1,10 +1,10 @@
 # MyPromptLibrary.UI
 
-A modern React dashboard for managing, searching, and organizing AI prompts against an ASP.NET Core Web API backend.
+A modern React + TypeScript dashboard for managing, searching, and organizing AI prompts against an ASP.NET Core Web API backend.
 
 ## Stack
 
-- React + Vite
+- React + TypeScript + Vite
 - React Router
 - Axios
 - Tailwind CSS

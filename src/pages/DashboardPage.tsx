@@ -7,6 +7,7 @@ import Sidebar from "../components/Sidebar";
 import Spinner from "../components/Spinner";
 import { useToast } from "../context/ToastContext";
 import { categoriesApi, promptsApi } from "../services/api";
+import type { Category, Prompt } from "../types";
 import {
   formatTags,
   getErrorMessage,
@@ -14,15 +15,21 @@ import {
   normalizePromptCollection,
 } from "../utils/helpers";
 
+type DashboardFilters = {
+  search: string;
+  tag: string;
+  category: string;
+};
+
 function DashboardPage() {
   const toast = useToast();
-  const [prompts, setPrompts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [filters, setFilters] = useState({ search: "", tag: "", category: "" });
+  const [prompts, setPrompts] = useState<Prompt[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [filters, setFilters] = useState<DashboardFilters>({ search: "", tag: "", category: "" });
   const [loading, setLoading] = useState(true);
-  const [deletingId, setDeletingId] = useState(null);
+  const [deletingId, setDeletingId] = useState<string | number | null>(null);
 
-  const loadDashboard = async (nextFilters = filters) => {
+  const loadDashboard = async (nextFilters: DashboardFilters = filters) => {
     setLoading(true);
 
     try {
@@ -50,21 +57,22 @@ function DashboardPage() {
   };
 
   useEffect(() => {
-    loadDashboard();
+    void loadDashboard();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleFilterSearch = (nextFilters) => {
+  const handleFilterSearch = (nextFilters: DashboardFilters) => {
     setFilters(nextFilters);
-    loadDashboard(nextFilters);
+    void loadDashboard(nextFilters);
   };
 
-  const handleSelectCategory = (category) => {
+  const handleSelectCategory = (category: string) => {
     const nextFilters = { ...filters, category };
     setFilters(nextFilters);
-    loadDashboard(nextFilters);
+    void loadDashboard(nextFilters);
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: string | number) => {
     setDeletingId(id);
 
     try {
@@ -78,7 +86,7 @@ function DashboardPage() {
     }
   };
 
-  const handleCopy = async (content) => {
+  const handleCopy = async (content: string) => {
     try {
       await navigator.clipboard.writeText(content);
       toast.success("Prompt copied to clipboard.");

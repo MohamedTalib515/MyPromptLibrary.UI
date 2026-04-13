@@ -1,8 +1,12 @@
-export function getErrorMessage(error, fallback = "Something went wrong.") {
+import type { Category, Prompt } from "../types";
+
+export function getErrorMessage(error: unknown, fallback = "Something went wrong.") {
   return error instanceof Error ? error.message : fallback;
 }
 
-export function normalizePromptCollection(payload) {
+export function normalizePromptCollection(
+  payload: Prompt[] | { items?: Prompt[]; data?: Prompt[] } | null | undefined,
+) {
   if (Array.isArray(payload)) {
     return payload;
   }
@@ -18,7 +22,9 @@ export function normalizePromptCollection(payload) {
   return [];
 }
 
-export function normalizeCategoryCollection(payload) {
+export function normalizeCategoryCollection(
+  payload: Category[] | { items?: Category[] } | null | undefined,
+) {
   if (Array.isArray(payload)) {
     return payload;
   }
@@ -30,7 +36,7 @@ export function normalizeCategoryCollection(payload) {
   return [];
 }
 
-export function formatTags(tags) {
+export function formatTags(tags?: string[] | string | null) {
   if (!tags) {
     return [];
   }
@@ -45,7 +51,7 @@ export function formatTags(tags) {
     .filter(Boolean);
 }
 
-export function clipText(value, max = 160) {
+export function clipText(value: string, max = 160) {
   if (!value) {
     return "";
   }

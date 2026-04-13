@@ -1,4 +1,14 @@
+import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
+import type { Category, PromptQuery } from "../types";
+
+interface SearchBarProps {
+  initialSearch?: string;
+  initialTag?: string;
+  initialCategory?: string;
+  categoryOptions?: Category[];
+  onSearch: (query: Required<PromptQuery>) => void;
+}
 
 function SearchBar({
   initialSearch = "",
@@ -6,7 +16,7 @@ function SearchBar({
   initialCategory = "",
   categoryOptions = [],
   onSearch,
-}) {
+}: SearchBarProps) {
   const [search, setSearch] = useState(initialSearch);
   const [tag, setTag] = useState(initialTag);
   const [category, setCategory] = useState(initialCategory);
@@ -15,7 +25,7 @@ function SearchBar({
     setCategory(initialCategory);
   }, [initialCategory]);
 
-  const submit = (event) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSearch({ search, tag, category });
   };
@@ -64,7 +74,7 @@ function SearchBar({
           >
             <option value="">All categories</option>
             {categoryOptions.map((option) => {
-              const value = option.name ?? option.title ?? option;
+              const value = option.name ?? option.title ?? "";
               return (
                 <option key={value} value={value}>
                   {value}

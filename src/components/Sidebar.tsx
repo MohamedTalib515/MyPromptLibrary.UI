@@ -1,4 +1,12 @@
-function Sidebar({ categories, selectedCategory, onSelectCategory }) {
+import type { Category } from "../types";
+
+interface SidebarProps {
+  categories: Category[];
+  selectedCategory: string;
+  onSelectCategory: (category: string) => void;
+}
+
+function Sidebar({ categories, selectedCategory, onSelectCategory }: SidebarProps) {
   return (
     <aside className="glass-panel rounded-3xl border border-white/10 p-4 shadow-soft">
       <div className="mb-5">
@@ -20,7 +28,7 @@ function Sidebar({ categories, selectedCategory, onSelectCategory }) {
         </button>
 
         {categories.map((category) => {
-          const value = category.name ?? category.title ?? category;
+          const value = category.name ?? category.title ?? "";
 
           return (
             <button

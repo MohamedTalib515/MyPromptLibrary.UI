@@ -1,3 +1,4 @@
+import type { ChangeEvent, FormEvent } from "react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -15,12 +16,12 @@ function RegisterPage() {
     confirmPassword: "",
   });
 
-  const handleChange = (event) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
     setFormValues((current) => ({ ...current, [name]: value }));
   };
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (formValues.password !== formValues.confirmPassword) {
@@ -35,7 +36,7 @@ function RegisterPage() {
         password: formValues.password,
       });
 
-      if (result?.token) {
+      if ("token" in result && result.token) {
         toast.success("Account created successfully.");
         navigate("/dashboard", { replace: true });
         return;

@@ -1,5 +1,15 @@
+import type { ChangeEvent, FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
+import type { Category, Prompt, PromptPayload } from "../types";
 import { formatTags } from "../utils/helpers";
+
+interface PromptFormProps {
+  mode?: "create" | "edit";
+  initialValues?: Prompt | null;
+  categories?: Category[];
+  onSubmit: (payload: PromptPayload) => void;
+  submitting: boolean;
+}
 
 function PromptForm({
   mode = "create",
@@ -7,7 +17,7 @@ function PromptForm({
   categories = [],
   onSubmit,
   submitting,
-}) {
+}: PromptFormProps) {
   const [formValues, setFormValues] = useState({
     title: initialValues?.title ?? "",
     category: initialValues?.category ?? "",
@@ -29,12 +39,12 @@ function PromptForm({
     [mode],
   );
 
-  const handleChange = (event) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target;
     setFormValues((current) => ({ ...current, [name]: value }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSubmit({
       title: formValues.title.trim(),
@@ -81,7 +91,7 @@ function PromptForm({
             />
             <datalist id="category-options">
               {categories.map((category) => {
-                const value = category.name ?? category.title ?? category;
+                const value = category.name ?? category.title ?? "";
                 return <option key={value} value={value} />;
               })}
             </datalist>
