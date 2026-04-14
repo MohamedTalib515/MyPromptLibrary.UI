@@ -2,16 +2,16 @@ import { Link } from "react-router-dom";
 
 function EmptyState() {
   return (
-    <div className="glass-panel rounded-3xl border border-dashed border-white/10 px-6 py-16 text-center shadow-soft">
-      <p className="text-xs uppercase tracking-[0.3em] text-brand-200/80">No prompts found</p>
-      <h3 className="mt-3 text-2xl font-semibold text-white">Start your library</h3>
-      <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-300">
+    <div className="card-base rounded-lg border-2 border-dashed border-gray-300 px-6 py-16 text-center">
+      <p className="text-xs font-semibold uppercase tracking-wide text-primary-600">No prompts found</p>
+      <h3 className="mt-3 text-2xl font-bold text-gray-900">Start your library</h3>
+      <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-gray-600">
         Create your first prompt or widen the search filters. This dashboard is ready to display
         only the authenticated user&apos;s prompts from the API.
       </p>
       <Link
         to="/prompts/new"
-        className="mt-6 inline-flex rounded-2xl bg-brand-500 px-5 py-3 font-medium text-white transition hover:bg-brand-400"
+        className="mt-6 inline-flex rounded-lg bg-primary-600 px-5 py-3 font-semibold text-white transition hover:bg-primary-700"
       >
         Create your first prompt
       </Link>

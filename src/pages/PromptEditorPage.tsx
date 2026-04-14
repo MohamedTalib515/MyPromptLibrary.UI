@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import PromptForm from "../components/PromptForm";
 import Spinner from "../components/Spinner";
+import { useLogs } from "../context/LogsContext";
 import { useToast } from "../context/ToastContext";
+import { useAuth } from "../context/AuthContext";
 import { categoriesApi, promptsApi } from "../services/api";
 import type { Category, Prompt, PromptPayload } from "../types";
 import { getErrorMessage, normalizeCategoryCollection } from "../utils/helpers";
@@ -15,6 +17,8 @@ function PromptEditorPage({ mode }: PromptEditorPageProps) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const toast = useToast();
+  const { addLog } = useLogs();
+  const { user } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [loading, setLoading] = useState(mode === "edit");
@@ -36,7 +40,9 @@ function PromptEditorPage({ mode }: PromptEditorPageProps) {
 
         setCategories(normalizeCategoryCollection(categoryData));
         setPrompt(promptData);
+        addLog("info", `Loaded ${mode} prompt editor`, "success", { mode }, user?.name);
       } catch (error) {
+        addLog("error", `Failed to load ${mode} prompt editor`, "failed", { error: getErrorMessage(error) }, user?.name);
         toast.error(getErrorMessage(error, "Failed to load prompt data."));
       } finally {
         if (active) {
@@ -50,7 +56,7 @@ function PromptEditorPage({ mode }: PromptEditorPageProps) {
     return () => {
       active = false;
     };
-  }, [id, mode, toast]);
+  }, [id, mode, toast, addLog, user?.name]);
 
   const handleSubmit = async (payload: PromptPayload) => {
     setSubmitting(true);
@@ -58,14 +64,17 @@ function PromptEditorPage({ mode }: PromptEditorPageProps) {
     try {
       if (mode === "edit" && id) {
         await promptsApi.update(id, payload);
+        addLog("info", "Updated prompt", "success", { promptId: id, title: payload.title }, user?.name);
         toast.success("Prompt updated successfully.");
       } else {
         await promptsApi.create(payload);
+        addLog("info", "Created new prompt", "success", { title: payload.title }, user?.name);
         toast.success("Prompt created successfully.");
       }
 
       navigate("/dashboard");
     } catch (error) {
+      addLog("error", `Failed to ${mode} prompt`, "failed", { error: getErrorMessage(error) }, user?.name);
       toast.error(getErrorMessage(error, "Failed to save prompt."));
     } finally {
       setSubmitting(false);
@@ -76,21 +85,21 @@ function PromptEditorPage({ mode }: PromptEditorPageProps) {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.35em] text-brand-200/80">Editor</p>
-          <h1 className="mt-2 text-3xl font-semibold text-white">
+          <p className="text-xs font-semibold uppercase tracking-wide text-primary-600">Editor</p>
+          <h1 className="mt-2 text-3xl font-bold text-gray-900">
             {mode === "edit" ? "Update prompt" : "Create prompt"}
           </h1>
         </div>
         <Link
           to="/dashboard"
-          className="rounded-full border border-white/10 px-4 py-2 text-sm text-slate-300 transition hover:bg-white/5 hover:text-white"
+          className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
         >
           Back to dashboard
         </Link>
       </div>
 
       {loading ? (
-        <div className="glass-panel rounded-3xl border border-white/10 p-10 shadow-soft">
+        <div className="card-base rounded-lg p-10">
           <Spinner label="Loading prompt..." />
         </div>
       ) : (

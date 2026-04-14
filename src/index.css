@@ -3,10 +3,8 @@
 @tailwind utilities;
 
 :root {
-  color: #e2e8f0;
-  background:
-    radial-gradient(circle at top, rgba(41, 149, 163, 0.16), transparent 30%),
-    linear-gradient(180deg, #020617 0%, #0f172a 100%);
+  color: #1f2937;
+  background: linear-gradient(135deg, #f8f9fa 0%, #f0f4f8 100%);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -35,8 +33,13 @@ textarea {
 }
 
 .glass-panel {
-  background: rgba(15, 23, 42, 0.72);
-  backdrop-filter: blur(16px);
+  background: white;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.card-base {
+  @apply bg-white border border-gray-200 rounded-lg shadow-card transition-shadow hover:shadow-hover;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -48,3 +51,4 @@ textarea {
   background: rgba(148, 163, 184, 0.28);
   border-radius: 9999px;
 }
+

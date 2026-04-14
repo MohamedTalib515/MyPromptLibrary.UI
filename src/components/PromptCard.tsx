@@ -7,30 +7,43 @@ interface PromptCardProps {
   onCopy: (content: string) => void;
   onDelete: (id: string | number) => void;
   deletingId: string | number | null;
+  isSelected?: boolean;
+  onSelect?: (id: string | number) => void;
 }
 
-function PromptCard({ prompt, onCopy, onDelete, deletingId }: PromptCardProps) {
+function PromptCard({ prompt, onCopy, onDelete, deletingId, isSelected = false, onSelect }: PromptCardProps) {
   const tags = formatTags(prompt.tags);
 
   return (
-    <article className="glass-panel flex h-full flex-col rounded-3xl border border-white/10 p-5 shadow-soft">
-      <div className="mb-4 flex items-start justify-between gap-4">
-        <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-brand-200/80">
+    <article className={`card-base relative flex h-full flex-col rounded-lg p-5 transition ${isSelected ? "ring-2 ring-primary-500" : ""}`}>
+      {onSelect && (
+        <div className="absolute left-3 top-3">
+          <input
+            type="checkbox"
+            checked={isSelected}
+            onChange={() => onSelect(prompt.id)}
+            className="h-5 w-5 cursor-pointer accent-primary-500"
+          />
+        </div>
+      )}
+
+      <div className={`mb-4 flex items-start justify-between gap-4 ${onSelect ? "pl-6" : ""}`}>
+        <div className="flex-1">
+          <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">
             {prompt.category || "Uncategorized"}
           </p>
-          <h3 className="mt-2 text-xl font-semibold text-white">{prompt.title}</h3>
+          <h3 className="mt-2 text-lg font-semibold text-gray-900">{prompt.title}</h3>
         </div>
         <button
           type="button"
           onClick={() => onCopy(prompt.content)}
-          className="rounded-full border border-brand-300/25 bg-brand-500/10 px-3 py-2 text-xs font-medium uppercase tracking-[0.2em] text-brand-100 transition hover:bg-brand-500/20"
+          className="rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-xs font-medium uppercase tracking-wide text-primary-700 transition hover:bg-primary-100"
         >
           Copy
         </button>
       </div>
 
-      <p className="flex-1 whitespace-pre-wrap text-sm leading-6 text-slate-300">
+      <p className="flex-1 whitespace-pre-wrap text-sm leading-6 text-gray-700">
         {clipText(prompt.content || prompt.description || "", 220)}
       </p>
 
@@ -39,7 +52,7 @@ function PromptCard({ prompt, onCopy, onDelete, deletingId }: PromptCardProps) {
           {tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300"
+              className="rounded-full border border-gray-200 bg-gray-100 px-3 py-1 text-xs text-gray-700"
             >
               #{tag}
             </span>
@@ -47,14 +60,14 @@ function PromptCard({ prompt, onCopy, onDelete, deletingId }: PromptCardProps) {
         </div>
       ) : null}
 
-      <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-        <p className="text-xs text-slate-500">
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-gray-200 pt-4">
+        <p className="text-xs text-gray-500">
           {prompt.updatedAt ? `Updated ${prompt.updatedAt}` : "Ready to use"}
         </p>
         <div className="flex items-center gap-2">
           <Link
             to={`/prompts/${prompt.id}/edit`}
-            className="rounded-full border border-white/10 px-4 py-2 text-sm text-slate-200 transition hover:bg-white/5"
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
           >
             Edit
           </Link>
@@ -62,7 +75,7 @@ function PromptCard({ prompt, onCopy, onDelete, deletingId }: PromptCardProps) {
             type="button"
             onClick={() => onDelete(prompt.id)}
             disabled={deletingId === prompt.id}
-            className="rounded-full border border-rose-400/20 bg-rose-500/10 px-4 py-2 text-sm text-rose-200 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {deletingId === prompt.id ? "Deleting..." : "Delete"}
           </button>

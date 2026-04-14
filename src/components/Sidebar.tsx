@@ -8,20 +8,20 @@ interface SidebarProps {
 
 function Sidebar({ categories, selectedCategory, onSelectCategory }: SidebarProps) {
   return (
-    <aside className="glass-panel rounded-3xl border border-white/10 p-4 shadow-soft">
-      <div className="mb-5">
-        <p className="text-xs uppercase tracking-[0.3em] text-brand-200/70">Categories</p>
-        <h2 className="mt-2 text-xl font-semibold text-white">Browse prompts</h2>
+    <aside className="card-base h-fit rounded-lg p-5">
+      <div className="mb-6">
+        <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">Navigation</p>
+        <h2 className="mt-2 text-lg font-bold text-gray-900">Categories</h2>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1">
         <button
           type="button"
           onClick={() => onSelectCategory("")}
-          className={`w-full rounded-2xl px-4 py-3 text-left text-sm transition ${
+          className={`w-full rounded-lg px-4 py-3 text-left text-sm font-medium transition ${
             !selectedCategory
-              ? "bg-brand-500/20 text-white ring-1 ring-brand-300/30"
-              : "bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
+              ? "bg-primary-50 text-primary-700"
+              : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
           }`}
         >
           All prompts
@@ -35,10 +35,10 @@ function Sidebar({ categories, selectedCategory, onSelectCategory }: SidebarProp
               key={value}
               type="button"
               onClick={() => onSelectCategory(value)}
-              className={`w-full rounded-2xl px-4 py-3 text-left text-sm transition ${
+              className={`w-full rounded-lg px-4 py-3 text-left text-sm font-medium transition ${
                 selectedCategory === value
-                  ? "bg-brand-500/20 text-white ring-1 ring-brand-300/30"
-                  : "bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
+                  ? "bg-primary-50 text-primary-700"
+                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
               }`}
             >
               {value}
