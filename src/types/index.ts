@@ -32,6 +32,8 @@ export interface Prompt {
   tags?: string[] | string;
   category?: string;
   categoryId?: string | number;
+  imageUrl?: string;
+  imageUrls?: string[];
   updatedAt?: string;
   createdAt?: string;
 }

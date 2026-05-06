@@ -5,11 +5,13 @@ interface BulkActionsBarProps {
   onDelete: () => void;
   onTag: () => void;
   onExport: () => void;
+  onExportImages: (format: "png" | "jpg") => void;
   onClearSelection: () => void;
 }
 
-export function BulkActionsBar({ selectedCount, onDelete, onTag, onExport, onClearSelection }: BulkActionsBarProps) {
+export function BulkActionsBar({ selectedCount, onDelete, onTag, onExport, onExportImages, onClearSelection }: BulkActionsBarProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [showImageFormats, setShowImageFormats] = useState(false);
 
   if (selectedCount === 0) return null;
 
@@ -37,6 +39,41 @@ export function BulkActionsBar({ selectedCount, onDelete, onTag, onExport, onCle
             >
               Export
             </button>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowImageFormats(!showImageFormats)}
+                className="rounded-lg border border-purple-300 bg-purple-50 px-4 py-2 text-sm font-medium text-purple-700 transition hover:bg-purple-100"
+              >
+                📥 Images
+              </button>
+
+              {showImageFormats && (
+                <div className="absolute bottom-full right-0 mb-2 flex flex-col gap-2 rounded-lg border border-gray-200 bg-white shadow-lg">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onExportImages("png");
+                      setShowImageFormats(false);
+                    }}
+                    className="px-4 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-t-lg"
+                  >
+                    Export as PNG
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onExportImages("jpg");
+                      setShowImageFormats(false);
+                    }}
+                    className="px-4 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-b-lg"
+                  >
+                    Export as JPG
+                  </button>
+                </div>
+              )}
+            </div>
 
             <button
               type="button"

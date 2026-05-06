@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Prompt } from "../types";
 import { clipText, formatTags } from "../utils/helpers";
+import { exportPromptAsImage } from "../services/imageExport";
 
 interface PromptCardProps {
   prompt: Prompt;
@@ -9,10 +11,26 @@ interface PromptCardProps {
   deletingId: string | number | null;
   isSelected?: boolean;
   onSelect?: (id: string | number) => void;
+  onExport?: (format: "png" | "jpg") => void;
 }
 
-function PromptCard({ prompt, onCopy, onDelete, deletingId, isSelected = false, onSelect }: PromptCardProps) {
+function PromptCard({ prompt, onCopy, onDelete, deletingId, isSelected = false, onSelect, onExport }: PromptCardProps) {
   const tags = formatTags(prompt.tags);
+  const [exportLoading, setExportLoading] = useState(false);
+  const [showExportOptions, setShowExportOptions] = useState(false);
+
+  const handleExportAsImage = async (format: "png" | "jpg") => {
+    setExportLoading(true);
+    try {
+      await exportPromptAsImage(prompt, { format });
+      onExport?.(format);
+      setShowExportOptions(false);
+    } catch (error) {
+      console.error("Export failed:", error);
+    } finally {
+      setExportLoading(false);
+    }
+  };
 
   return (
     <article className={`card-base relative flex h-full flex-col rounded-lg p-5 transition ${isSelected ? "ring-2 ring-primary-500" : ""}`}>
@@ -65,6 +83,36 @@ function PromptCard({ prompt, onCopy, onDelete, deletingId, isSelected = false, 
           {prompt.updatedAt ? `Updated ${prompt.updatedAt}` : "Ready to use"}
         </p>
         <div className="flex items-center gap-2">
+          <div className="relative">
+            <button
+              type="button"
+              disabled={exportLoading}
+              onClick={() => setShowExportOptions(!showExportOptions)}
+              className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {exportLoading ? "Exporting..." : "📥"}
+            </button>
+
+            {showExportOptions && !exportLoading && (
+              <div className="absolute bottom-full right-0 mb-2 flex flex-col gap-2 rounded-lg border border-gray-200 bg-white shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => handleExportAsImage("png")}
+                  className="px-4 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-t-lg"
+                >
+                  Export as PNG
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleExportAsImage("jpg")}
+                  className="px-4 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-b-lg"
+                >
+                  Export as JPG
+                </button>
+              </div>
+            )}
+          </div>
+
           <Link
             to={`/prompts/${prompt.id}/edit`}
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"

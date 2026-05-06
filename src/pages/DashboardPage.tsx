@@ -12,6 +12,7 @@ import { useLogs } from "../context/LogsContext";
 import { useToast } from "../context/ToastContext";
 import { useAuth } from "../context/AuthContext";
 import { categoriesApi, promptsApi } from "../services/api";
+import { exportPromptAsImage, exportMultiplePromptsAsImages } from "../services/imageExport";
 import type { Category, Prompt } from "../types";
 import {
   formatTags,
@@ -164,6 +165,31 @@ function DashboardPage() {
     }
   };
 
+  const handleExportAsImage = async (prompt: Prompt, format: "png" | "jpg") => {
+    try {
+      await exportPromptAsImage(prompt, { format });
+      addLog("info", "Exported prompt as image", "success", { promptId: prompt.id, format }, user?.name);
+      toast.success(`Prompt exported as ${format.toUpperCase()}.`);
+    } catch (error) {
+      addLog("error", "Failed to export prompt as image", "failed", { error: getErrorMessage(error) }, user?.name);
+      toast.error("Failed to export prompt as image.");
+    }
+  };
+
+  const handleBulkExportAsImages = async (format: "png" | "jpg") => {
+    const ids = Array.from(selectedPrompts);
+    const selectedItems = prompts.filter((p) => selectedPrompts.has(p.id));
+
+    try {
+      await exportMultiplePromptsAsImages(selectedItems, { format });
+      addLog("info", "Bulk exported prompts as images", "success", { count: ids.length, format }, user?.name);
+      toast.success(`${ids.length} prompt(s) exported as ${format.toUpperCase()}.`);
+    } catch (error) {
+      addLog("error", "Bulk export as images failed", "failed", { count: ids.length, error: getErrorMessage(error) }, user?.name);
+      toast.error("Failed to export prompts as images.");
+    }
+  };
+
   return (
     <div className="space-y-6">
       <section className="overflow-hidden rounded-lg border border-gray-200 bg-gradient-to-r from-primary-50 to-blue-50 px-6 py-8 shadow-sm sm:px-8">
@@ -227,6 +253,7 @@ function DashboardPage() {
                   deletingId={deletingId}
                   isSelected={selectedPrompts.has(prompt.id)}
                   onSelect={handleSelectPrompt}
+                  onExport={(format) => handleExportAsImage(prompt, format)}
                 />
               ))}
             </div>
@@ -241,6 +268,7 @@ function DashboardPage() {
         onDelete={() => setBulkDeleteModal(true)}
         onTag={() => setBulkTagModal(true)}
         onExport={handleBulkExport}
+        onExportImages={handleBulkExportAsImages}
         onClearSelection={() => setSelectedPrompts(new Set())}
       />
 
